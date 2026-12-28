@@ -31,7 +31,47 @@ jobs:
       - name: Build ArcSWATPlus 3.7 with full MSBuild
         run: msbuild ArcSWATPlus3.7/ArcSWATPlus3.7.csproj /m /p:Configuration=Release /p:Platform=x64 /p:RestorePackages=false
 
-      - name: Upload build output
+      - name: Package ArcGIS Pro add-in
+        shell: pwsh
+        run: |
+          $archiveRoot = "ArcSWATPlus3.7/obj/x64/Release/net10.0-windows7.0/temp_archive"
+          $installFolder = Join-Path $archiveRoot "Install"
+          $outputFolder = "ArcSWATPlus3.7/bin/x64/Release/net10.0-windows7.0"
+          $packagePath = Join-Path $outputFolder "ArcSWATPlus3.7.esriAddInX"
+
+          if (!(Test-Path (Join-Path $installFolder "Config.daml"))) {
+            throw "Add-in staging folder is incomplete: Install/Config.daml was not found."
+          }
+          if (!(Test-Path (Join-Path $installFolder "ArcSWATPlus3.7.dll"))) {
+            throw "Add-in staging folder is incomplete: ArcSWATPlus3.7.dll was not found."
+          }
+
+          if (Test-Path $packagePath) {
+            Remove-Item $packagePath -Force
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory(
+            (Resolve-Path $archiveRoot).Path,
+            (Join-Path (Resolve-Path $outputFolder).Path "ArcSWATPlus3.7.esriAddInX"),
+            [System.IO.Compression.CompressionLevel]::Optimal,
+            $false
+          )
+
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($packagePath)
+          try {
+            $entries = @($zip.Entries | ForEach-Object { $_.FullName })
+            if ($entries -notcontains "Install/Config.daml" -or $entries -notcontains "Install/ArcSWATPlus3.7.dll") {
+              throw "The generated add-in package is missing required files."
+            }
+          }
+          finally {
+            $zip.Dispose()
+          }
+
+          Write-Host "Created and validated: $packagePath"
+
+      - name: Upload build output and install package
         if: always()
         uses: actions/upload-artifact@v4
         with:
