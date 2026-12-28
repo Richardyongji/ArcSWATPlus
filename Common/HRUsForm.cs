@@ -148,8 +148,16 @@ namespace ArcSWATPlus
                 var idealSize = Convert.ToInt32(Math.Sqrt(areaM2 / targetCells));
                 int magnitude = (int)Math.Pow(10, Convert.ToInt32(Math.Log10(Math.Max(idealSize, 1))));
                 idealSize = (int)Math.Max(magnitude, Math.Round((double)(idealSize / magnitude)) * magnitude);
-                this.cellSize.Value = idealSize;
-                this.maxCellSize.Value = idealSize * 3;
+                // Keep the automatically selected grid sizes within the NumericUpDown ranges.
+                // The watershed-derived maximum can exceed the designer's default limit of 10,000 m.
+                var safeCellSize = Math.Max((int)this.cellSize.Minimum, Math.Min(idealSize, (int)this.cellSize.Maximum));
+                var desiredMaxCellSize = Math.Max((int)this.maxCellSize.Minimum, idealSize * 3);
+                if (desiredMaxCellSize > (int)this.maxCellSize.Maximum)
+                {
+                    this.maxCellSize.Maximum = desiredMaxCellSize;
+                }
+                this.cellSize.Value = safeCellSize;
+                this.maxCellSize.Value = desiredMaxCellSize;
                 this.updateCellEstimate(areaM2);
                 this._updateMinSizeLabel();
             }
