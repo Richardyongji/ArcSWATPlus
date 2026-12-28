@@ -12,6 +12,8 @@
 	  <ErrorReport>none</ErrorReport>
     <AssemblyName>$(MSBuildProjectName)</AssemblyName>
     <RootNamespace>ArcSWATPlus</RootNamespace>
+    <!-- Create the add-in package without requiring ArcGIS Pro to be installed on the CI runner. -->
+    <PackageAction>BuildZipPostProcess</PackageAction>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="..\Common\Images\AddInDesktop16.png" Link="AddInDesktop16.png">
