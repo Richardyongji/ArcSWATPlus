@@ -252,7 +252,7 @@
             // progressLabel1
             // 
             progressLabel1.AutoSize = true;
-            progressLabel1.Location = new System.Drawing.Point(15, 726);
+            progressLabel1.Location = new System.Drawing.Point(15, 684);
             progressLabel1.Name = "progressLabel1";
             progressLabel1.Size = new System.Drawing.Size(72, 15);
             progressLabel1.TabIndex = 23;
@@ -260,14 +260,14 @@
             // 
             // progressBar1
             // 
-            progressBar1.Location = new System.Drawing.Point(164, 722);
+            progressBar1.Location = new System.Drawing.Point(164, 680);
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new System.Drawing.Size(255, 23);
             progressBar1.TabIndex = 22;
             // 
             // readButton
             // 
-            readButton.Location = new System.Drawing.Point(444, 722);
+            readButton.Location = new System.Drawing.Point(444, 680);
             readButton.Name = "readButton";
             readButton.Size = new System.Drawing.Size(75, 23);
             readButton.TabIndex = 21;
