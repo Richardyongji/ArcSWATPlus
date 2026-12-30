@@ -1384,7 +1384,7 @@
             // 
             // createButton
             // 
-            createButton.Location = new System.Drawing.Point(432, 720);
+            createButton.Location = new System.Drawing.Point(432, 680);
             createButton.Name = "createButton";
             createButton.Size = new System.Drawing.Size(91, 23);
             createButton.TabIndex = 27;
