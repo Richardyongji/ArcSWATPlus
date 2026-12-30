@@ -54,16 +54,35 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           [System.IO.Compression.ZipFile]::CreateFromDirectory(
             (Resolve-Path $archiveRoot).Path,
-            (Join-Path (Resolve-Path $outputFolder).Path "ArcSWATPlus3.7.esriAddInX"),
+            $packagePath,
             [System.IO.Compression.CompressionLevel]::Optimal,
             $false
           )
 
-          $zip = [System.IO.Compression.ZipFile]::OpenRead($packagePath)
+          # ArcGIS Pro Add-In Manager expects Config.daml at the archive root.
+          # Keep the staged Install/Config.daml as well for compatibility with the
+          # previously working package layout.
+          $zip = [System.IO.Compression.ZipFile]::Open($packagePath, [System.IO.Compression.ZipArchiveMode]::Update)
           try {
+            $installConfig = $zip.GetEntry("Install/Config.daml")
+            if ($null -eq $installConfig) {
+              throw "The generated add-in package is missing Install/Config.daml."
+            }
+            if ($null -eq $zip.GetEntry("Config.daml")) {
+              $rootConfig = $zip.CreateEntry("Config.daml", [System.IO.Compression.CompressionLevel]::Optimal)
+              $inputStream = $installConfig.Open()
+              $outputStream = $rootConfig.Open()
+              try {
+                $inputStream.CopyTo($outputStream)
+              }
+              finally {
+                $outputStream.Dispose()
+                $inputStream.Dispose()
+              }
+            }
             $entries = @($zip.Entries | ForEach-Object { $_.FullName })
-            if ($entries -notcontains "Install/Config.daml" -or $entries -notcontains "Install/ArcSWATPlus3.7.dll") {
-              throw "The generated add-in package is missing required files."
+            if ($entries -notcontains "Config.daml" -or $entries -notcontains "Install/Config.daml" -or $entries -notcontains "Install/ArcSWATPlus3.7.dll") {
+              throw "The generated add-in package is missing required root or Install files."
             }
           }
           finally {
